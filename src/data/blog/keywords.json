@@ -2815,6 +2815,74 @@
       "status": "done",
       "publishedSlug": "promotion-gift-jewelry-women",
       "publishedAt": "2026-11-22"
+    },
+    {
+      "locales": [
+        "en"
+      ],
+      "keyword": "christmas gift for girlfriend under 50",
+      "slug": "christmas-gift-for-girlfriend-under-50",
+      "receiver": "girlfriend",
+      "occasion": "Christmas",
+      "category": "Holidays",
+      "season": "12",
+      "priority": 1,
+      "intent": "서치콘솔 미국 노출(796)·클릭(12) 대응. $50 이하 실구매 가능한 7가지 + '싸 보이지 않게' 각도, 개인화·배송 마감일·반품되는 선물 FAQ. /en/gift 랜딩 내부링크.",
+      "productKeywords": [],
+      "status": "done",
+      "publishedSlug": "christmas-gift-for-girlfriend-under-50",
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "locales": [
+        "en"
+      ],
+      "keyword": "christmas gift ideas for boyfriend 2026",
+      "slug": "christmas-gift-for-boyfriend-2026",
+      "receiver": "boyfriend",
+      "occasion": "Christmas",
+      "category": "Holidays",
+      "season": "12",
+      "priority": 1,
+      "intent": "서치콘솔 미국 유입 대응. '이미 쓰는 것의 상위 버전' 프레임 7가지 + 남자가 조용히 반품하는 3대 카테고리 + 예산 구간. /en/gift male 랜딩 내부링크.",
+      "productKeywords": [],
+      "status": "done",
+      "publishedSlug": "christmas-gift-for-boyfriend-2026",
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "locales": [
+        "ja"
+      ],
+      "keyword": "彼女 クリスマスプレゼント 3000円 5000円",
+      "slug": "christmas-gift-girlfriend-japan",
+      "receiver": "彼女",
+      "occasion": "クリスマス",
+      "category": "季節のイベント",
+      "season": "12",
+      "priority": 1,
+      "intent": "서치콘솔 일본 노출(360)·클릭(10) 대응. 3,000〜5,000円で失敗しない7選、相場(5,000〜10,000円)와의 관계, 24日 고집하지 않기, 12月 배송 마감. /ja/gift female 랜딩 내부링크.",
+      "productKeywords": [],
+      "status": "done",
+      "publishedSlug": "christmas-gift-girlfriend-japan",
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "locales": [
+        "ja"
+      ],
+      "keyword": "彼氏 クリスマスプレゼント 予算別",
+      "slug": "christmas-gift-boyfriend-japan",
+      "receiver": "彼氏",
+      "occasion": "クリスマス",
+      "category": "季節のイベント",
+      "season": "12",
+      "priority": 1,
+      "intent": "서치콘솔 일본 유입 대응. 3,000〜10,000円 예산별 7선 + 남성이 실제 쓰는 것 기준 + 避けたいもの(사이즈·趣味過剰·ペア前提). /ja/gift male 랜딩 내부링크.",
+      "productKeywords": [],
+      "status": "done",
+      "publishedSlug": "christmas-gift-boyfriend-japan",
+      "publishedAt": "2026-12-11"
     }
   ]
 }
