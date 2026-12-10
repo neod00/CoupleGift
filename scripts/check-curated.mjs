@@ -12,6 +12,9 @@ import path from 'path';
 
 const file = path.join(process.cwd(), 'src', 'data', 'coupang', 'curated.json');
 const LINK_HOSTS = ['link.coupang.com', 'coupa.ng'];
+// 쿠팡 상품 이미지는 CDN 호스트만 쓴다 (예: thumbnail8.coupangcdn.com, t4c.coupangcdn.com).
+// 예전에 thumbnail8.coupang.com 처럼 CDN 아닌 호스트가 섮여 이미지가 깨진 적이 있어 검사한다.
+const IMAGE_HOST_SUFFIX = ['coupangcdn.com'];
 
 const errors = [];
 let data;
@@ -57,6 +60,16 @@ items.forEach((item, i) => {
   }
   if (item?.image !== undefined && !(typeof item.image === 'string' && item.image.startsWith('https://'))) {
     errors.push(`${where}: image 는 https 주소여야 함`);
+  }
+  if (text('image')) {
+    try {
+      const hostname = new URL(item.image).hostname;
+      if (!IMAGE_HOST_SUFFIX.some((suffix) => hostname === suffix || hostname.endsWith(`.${suffix}`))) {
+        errors.push(`${where}: image 호스트가 쿠팡 CDN 이 아님 (${hostname})`);
+      }
+    } catch {
+      errors.push(`${where}: image 가 URL 이 아님`);
+    }
   }
 });
 
