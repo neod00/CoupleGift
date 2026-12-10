@@ -148,6 +148,23 @@ export default function GiftPageClient({ page, locale, relatedPosts = [] }: Gift
           </p>
         </div>
 
+        {/* ko: 이 예산에 맞춰 고른 등록 상품 (파트너스 간편링크).
+            스레드 등 외부에서 유입된 사용자가 스크롤 없이 바로 상품 카드를 보고 클릭할 수 있도록
+            클릭 링크가 없는 아이디어 텍스트 카드보다 위, 광고보다 위에 둔다. */}
+        {curatedProducts.length > 0 && (
+          <section className="mb-8" aria-label={l.curatedTitle}>
+            <h2 className="text-2xl font-bold text-[var(--text-main)] mb-6 text-center">
+              🛒 {l.curatedTitle}
+            </h2>
+            <ProductGrid products={curatedProducts} disclosure={false} />
+            <div className="text-center mt-6 mb-2">
+              <p className="text-xs text-[var(--text-main-70)] bg-[var(--surface-mixed)] inline-block px-4 py-2 rounded-full">
+                💡 {locale === 'ko' ? '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.' : amazonDisclosure(locale)}
+              </p>
+            </div>
+          </section>
+        )}
+
         {/* 상단 광고 */}
         <AdSense adFormat="banner" className="mb-8" />
 
@@ -186,7 +203,7 @@ export default function GiftPageClient({ page, locale, relatedPosts = [] }: Gift
                       )}
                     </div>
                   );
-                  // ko: 아이디어만 보여 주고 링크는 아래 등록 상품 카드(파트너스 간편링크)로
+                  // ko: 아이디어만 보여 주고 링크는 섹션 최상단 등록 상품 카드(파트너스 간편링크)로
                   return locale === 'ko' ? (
                     <div key={item} className="glass-card p-5 block w-full">
                       {inner}
@@ -207,17 +224,6 @@ export default function GiftPageClient({ page, locale, relatedPosts = [] }: Gift
             </>
           )}
 
-          {/* ko: 이 예산에 가장 가까운 등록 상품 (파트너스 간편링크) */}
-          {curatedProducts.length > 0 && (
-            <ProductGrid products={curatedProducts} title={l.curatedTitle} disclosure={false} />
-          )}
-          
-          <div className="text-center mt-6 mb-2">
-            <p className="text-xs text-[var(--text-main-70)] bg-[var(--surface-mixed)] inline-block px-4 py-2 rounded-full">
-              💡 {locale === 'ko' ? '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.' : amazonDisclosure(locale)}
-            </p>
-          </div>
-          
           <CoupangDynamicBanner />
         </section>
 
