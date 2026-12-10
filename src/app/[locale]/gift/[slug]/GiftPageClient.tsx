@@ -7,6 +7,7 @@ import CoupangDynamicBanner from '@/components/CoupangDynamicBanner';
 import CoupangSearchWidget from '@/components/CoupangSearchWidget';
 import { ProductGrid } from '@/components/ProductCard';
 import RelatedPosts, { type RelatedPostItem } from '@/components/RelatedPosts';
+import ShareGiftList from '@/components/ShareGiftList';
 import { getProductsForKeyword, getProductsForText } from '@/lib/coupang/catalog';
 import { curatedToProduct, pickClosestCurated } from '@/lib/coupang/curated';
 import type { CoupangProduct } from '@/lib/coupang/types';
@@ -80,6 +81,15 @@ export default function GiftPageClient({ page, locale, relatedPosts = [] }: Gift
 
   const l = labels[locale as keyof typeof labels] || labels.ko;
 
+  // 공유: 이 랜딩 페이지 자체가 공유 가능한 주소라 현재 주소를 그대로 쓴다 (ShareGiftList 기본 동작).
+  const pageTitle = page.h1[locale] || page.h1.ko;
+  const shareText =
+    locale === 'ja'
+      ? `${pageTitle} — CoupleGiftでAIが選んだギフトリストです。リンクを開けばAIのおすすめもすぐ受け取れます。`
+      : locale === 'ko'
+      ? `${pageTitle} — CoupleGift에서 AI가 골라 준 선물 리스트예요. 링크를 열면 AI 선물 추천도 바로 받아볼 수 있어요.`
+      : `${pageTitle} — gift ideas picked by AI on CoupleGift. Open the link to get your own AI gift recommendations.`;
+
   // Amazon 검색 URL (en → amazon.com, ja → amazon.co.jp). 제휴 태그는 src/lib/amazon.ts 에서 환경변수로
   const getSearchUrl = (item: string) => amazonSearchUrl(locale, item);
 
@@ -147,6 +157,9 @@ export default function GiftPageClient({ page, locale, relatedPosts = [] }: Gift
             {page.description[locale] || page.description.ko}
           </p>
         </div>
+
+        {/* 선물 리스트 공유 (받은 사람 → AI 추천으로 이어지는 바이럴 동선) */}
+        <ShareGiftList locale={locale} title={pageTitle} text={shareText} variant="inline" />
 
         {/* ko: 이 예산에 맞춰 고른 등록 상품 (파트너스 간편링크).
             스레드 등 외부에서 유입된 사용자가 스크롤 없이 바로 상품 카드를 보고 클릭할 수 있도록

@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { GiftRecommendation } from '../types/gift';
 import { ProductGrid } from '@/components/ProductCard';
+import ShareGiftList from './ShareGiftList';
 import AdSense from './AdSense';
 import CoupangDynamicBanner from './CoupangDynamicBanner';
 import CoupangSearchWidget from './CoupangSearchWidget';
@@ -81,6 +82,28 @@ const GiftRecommendations: React.FC<GiftRecommendationsProps> = ({
   const locale = useLocale();
   const isKo = locale === 'ko';
 
+  // 결과는 sessionStorage 에만 있어서 /result 주소를 그대로 공유하면 받은 사람은 빈 화면(홈)으로 간다.
+  // 그래서 공유 링크는 AI 추천을 바로 시작할 수 있는 홈으로 보내고, 고른 선물은 공유 문구에 담는다.
+  const [shareUrl, setShareUrl] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    setShareUrl(`${window.location.origin}${locale === 'ko' ? '/' : `/${locale}`}`);
+  }, [locale]);
+
+  const shareTitle = isKo
+    ? 'AI가 골라 준 내 선물 리스트'
+    : locale === 'ja'
+    ? 'AIが選んだ私のギフトリスト'
+    : 'My AI-picked gift list';
+  const picked = recommendations
+    .slice(0, 4)
+    .map((gift) => `${gift.title}(${gift.price})`)
+    .join(isKo ? ', ' : ' / ');
+  const shareText = isKo
+    ? `${shareTitle}: ${picked}. CoupleGift 링크를 열면 AI 선물 추천도 바로 받아볼 수 있어요.`
+    : locale === 'ja'
+    ? `${shareTitle}: ${picked}. リンクを開けばAIギフトのおすすめもすぐ受け取れます。`
+    : `${shareTitle}: ${picked}. Open the link to get your own AI gift recommendations.`;
+
   // 언어별 쇼핑 버튼 라벨. ko 는 실제 상품 링크(보기)와 검색 폴백(검색)을 구분한다.
   const shopLabel = (gift: GiftRecommendation): string => {
     if (isKo) return hasRealProduct(gift) ? '쿠팡에서 보기' : '쿠팡에서 검색';
@@ -132,6 +155,9 @@ const GiftRecommendations: React.FC<GiftRecommendationsProps> = ({
            'We found the perfect gifts for your special someone! Choose your favorite gift 💝'}
         </p>
       </div>
+
+      {/* 선물 리스트 공유 (바이럴 유입 → AI 추천) */}
+      <ShareGiftList locale={locale} title={shareTitle} text={shareText} url={shareUrl} />
 
       {/* 상단 광고 */}
       <AdSense adFormat="banner" className="mb-4" />

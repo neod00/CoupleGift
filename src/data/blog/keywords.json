@@ -2,6 +2,131 @@
   "updatedAt": "2026-12-11",
   "keywords": [
     {
+      "keyword": "30대 남자친구 남편 크리스마스 선물 추천 실용",
+      "slug": "husband-boyfriend-30s-christmas",
+      "receiver": "남편·남자친구",
+      "occasion": "크리스마스",
+      "category": "시즌",
+      "season": "12",
+      "priority": 1,
+      "intent": "30대 남편·남자친구 크리스마스. 쓰던 것의 상위 버전 + 취미 확인 + 교환·호환 주의. boyfriend-30s·husband·50-100k 글과 내부링크.",
+      "productKeywords": [
+        "캐시미어 머플러",
+        "전기면도기",
+        "남자 반지갑",
+        "온열 마사지기",
+        "골프거리측정기",
+        "블루투스 헤드셋",
+        "만년필"
+      ],
+      "status": "done",
+      "locales": [
+        "ko"
+      ],
+      "publishedSlug": "husband-boyfriend-30s-christmas",
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "keyword": "20대 여자친구 기념일 선물 추천 100일",
+      "slug": "girlfriend-anniversary-gift-20s",
+      "receiver": "여자친구",
+      "occasion": "기념일",
+      "category": "기념일",
+      "season": "12",
+      "priority": 1,
+      "intent": "20대 여친 100일·1주년·기념일. 기록이 남는 선물 + 사이즈·꽃 배송 주의. girlfriend-100days-gift·1year-anniversary 글과 내부링크.",
+      "productKeywords": [
+        "커플링",
+        "커플 목걸이 팔찌",
+        "프리저브드 꽃다발",
+        "레고 장미",
+        "커플 문답 노트",
+        "커플 머그컵",
+        "즉석카메라"
+      ],
+      "status": "done",
+      "locales": [
+        "ko"
+      ],
+      "publishedSlug": "girlfriend-anniversary-gift-20s",
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "keyword": "연말 집들이 선물 추천 홈파티 실용템",
+      "slug": "year-end-housewarming-gift",
+      "receiver": "집들이·홈파티",
+      "occasion": "연말",
+      "category": "시즌",
+      "season": "12",
+      "priority": 1,
+      "intent": "12월 집들이·홈파티 선물. 시즌 지나도 쓰는 실용템 + 집들이 예절(소모품 회피, 향·아이 주의). housewarming 3편과 /gift 랜딩 내부링크.",
+      "productKeywords": [
+        "와인잔 세트",
+        "캔들워머",
+        "디퓨저",
+        "오브제 디퓨저",
+        "커피 쿠키 세트",
+        "한과 세트",
+        "미니 가습기"
+      ],
+      "status": "done",
+      "locales": [
+        "ko"
+      ],
+      "publishedSlug": "year-end-housewarming-gift",
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "keyword": "커플 크리스마스 선물 추천 10만원 기념일",
+      "slug": "christmas-gift-couple-100k",
+      "receiver": "커플",
+      "occasion": "크리스마스",
+      "category": "시즌",
+      "season": "12",
+      "priority": 1,
+      "intent": "커플 10만원대, 둘이 함께 쓰는 물건 중심. 기념일 겹칠 때 하나로 정리하는 법 + 커플링 호수 주의. christmas-gift-girlfriend-30-50k·anniversary 글과 내부링크.",
+      "productKeywords": [
+        "커플링",
+        "와인잔 세트",
+        "즉석카메라",
+        "포토 프린터",
+        "온열 마사지기",
+        "한과 세트",
+        "캠핑 체어"
+      ],
+      "status": "done",
+      "locales": [
+        "ko"
+      ],
+      "publishedSlug": "christmas-gift-couple-100k",
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "keyword": "썸남 썸녀 크리스마스 선물 추천 2만원",
+      "slug": "christmas-gift-some-20k",
+      "receiver": "썸남·썸녀",
+      "occasion": "크리스마스",
+      "category": "시즌",
+      "season": "12",
+      "priority": 1,
+      "intent": "썸 단계 크리스마스 2만원대. 부담 없는 가격 + 관계 확인 전 피해야 할 선물 + 주문 마감. manitto·friend 2만원대 글과 내부링크로 구분.",
+      "productKeywords": [
+        "블루투스 이어폰",
+        "캐시미어 머플러",
+        "퍼퓸 핸드크림",
+        "립밤 세트",
+        "무드등",
+        "초콜릿 꽃다발",
+        "커플 문답 노트"
+      ],
+      "status": "done",
+      "locales": [
+        "ko"
+      ],
+      "publishedSlug": "christmas-gift-some-20k",
+      "publishedAt": "2026-12-11"
+    },
+    {
       "keyword": "마니또 선물 추천 2만원 3만원 회사 친구",
       "slug": "christmas-manitto-gift-20-30k",
       "receiver": "직장동료·친구",
