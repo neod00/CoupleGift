@@ -1,6 +1,81 @@
 {
-  "updatedAt": "2026-12-10",
+  "updatedAt": "2026-12-11",
   "keywords": [
+    {
+      "keyword": "마니또 선물 추천 2만원 3만원 회사 친구",
+      "slug": "christmas-manitto-gift-20-30k",
+      "receiver": "직장동료·친구",
+      "occasion": "크리스마스",
+      "category": "시즌",
+      "season": "12",
+      "priority": 1,
+      "intent": "마니또·회사·친구 연말 선물 2만~3만원. 성별 모를 때 안전한 선택 + 사무실 금기 + 주문 마감. 기존 christmas-gift-friend-20k·christmas-gift-coworker-10k와 내부링크.",
+      "productKeywords": [
+        "캐시미어 머플러",
+        "무드등",
+        "핸드크림 세트",
+        "립밤 세트",
+        "블루투스 이어폰",
+        "초콜릿 선물세트",
+        "커피 쿠키 세트"
+      ],
+      "status": "done",
+      "locales": [
+        "ko"
+      ],
+      "publishedSlug": "christmas-manitto-gift-20-30k",
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "keyword": "남자친구 크리스마스 선물 추천 5만원 10만원",
+      "slug": "christmas-gift-boyfriend-50-100k",
+      "receiver": "남자친구",
+      "occasion": "크리스마스",
+      "category": "시즌",
+      "season": "12",
+      "priority": 1,
+      "intent": "20~30대 남자친구 5만~10만원 실용템. \"쓰던 것의 상위호환\" 기준 + 사이즈·취향 리스크 회피. 기존 christmas-gift-boyfriend-30s(10만원 이상대)와 내부링크.",
+      "productKeywords": [
+        "캐시미어 머플러",
+        "블루투스 스피커",
+        "남자 손목시계",
+        "무선 충전기",
+        "만년필",
+        "캠핑랜턴",
+        "보온 텀블러"
+      ],
+      "status": "done",
+      "locales": [
+        "ko"
+      ],
+      "publishedSlug": "christmas-gift-boyfriend-50-100k",
+      "publishedAt": "2026-12-11"
+    },
+    {
+      "keyword": "여자친구 크리스마스 선물 추천 3만원 5만원",
+      "slug": "christmas-gift-girlfriend-30-50k",
+      "receiver": "여자친구",
+      "occasion": "크리스마스",
+      "category": "시즌",
+      "season": "12",
+      "priority": 1,
+      "intent": "20대 여자친구 크리스마스 예산 3만~5만원 구간. 실제 판매가·상품명을 붙인 7가지 + 피해야 할 선물 + 주문 마감일. 네이버 블로그·브런치가 많은 구간이라 가격과 상품명을 구체적으로 적은 글이 진입 가능.",
+      "productKeywords": [
+        "캔들워머 세트",
+        "핸드크림 선물세트",
+        "실버 목걸이",
+        "프리저브드 꽃다발",
+        "여자 향수",
+        "보온 텀블러",
+        "디퓨저"
+      ],
+      "status": "done",
+      "locales": [
+        "ko"
+      ],
+      "publishedSlug": "christmas-gift-girlfriend-30-50k",
+      "publishedAt": "2026-12-11"
+    },
     {
       "keyword": "여자친구 생일선물 추천 20대",
       "slug": "girlfriend-birthday-gift-20s",
