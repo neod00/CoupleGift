@@ -4,6 +4,7 @@ import { setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { findPageBySlug, generatePopularPages, isPopularPage, genders, ageGroups, occasions, budgets } from '@/data/giftPages';
 import { getPostsForGiftPage } from '@/data/blog';
+import { localeUrl, pageAlternates } from '@/lib/seo';
 import type { RelatedPostItem } from '@/components/RelatedPosts';
 import GiftPageClient from './GiftPageClient';
 
@@ -42,16 +43,11 @@ export async function generateMetadata({ params }: any): Promise<Metadata> {
       title,
       description,
       type: 'article',
-      url: `https://couplegift.netlify.app/${locale === 'ko' ? '' : locale + '/'}gift/${slug}`,
+      url: localeUrl(locale, `/gift/${slug}`),
     },
-    alternates: {
-      canonical: `https://couplegift.netlify.app/${locale === 'ko' ? '' : locale + '/'}gift/${slug}`,
-      languages: {
-        ko: `https://couplegift.netlify.app/gift/${slug}`,
-        en: `https://couplegift.netlify.app/en/gift/${slug}`,
-        ja: `https://couplegift.netlify.app/ja/gift/${slug}`,
-      },
-    },
+    // canonical/hreflang 은 사이트의 trailingSlash: true 와 같은 형태(끝 슬래시)로 만든다.
+    // (슬래시 없는 canonical 은 301 로 리다이렉트되는 주소를 가리키게 되어 색인이 흔들린다)
+    alternates: pageAlternates(locale, `/gift/${slug}`),
   };
 }
 

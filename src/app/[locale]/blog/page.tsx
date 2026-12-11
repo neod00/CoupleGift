@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { setRequestLocale } from 'next-intl/server';
 import { getAllBlogPosts, hasLocale } from '@/data/blog';
-import { pageAlternates } from '@/lib/seo';
+import { pageAlternates, localeUrl } from '@/lib/seo';
 import BlogListClient from './BlogListClient';
 
 const titles: Record<string, string> = {
@@ -18,10 +18,24 @@ const descriptions: Record<string, string> = {
 
 export async function generateMetadata({ params }: any): Promise<Metadata> {
     const { locale } = await params;
+    const title = titles[locale] || titles.ko;
+    const description = descriptions[locale] || descriptions.ko;
     return {
-        title: titles[locale] || titles.ko,
-        description: descriptions[locale] || descriptions.ko,
+        title,
+        description,
         alternates: pageAlternates(locale, '/blog'),
+        // 목록 페이지도 공유·검색 결과 미리보기에 제목/설명이 나오도록
+        openGraph: {
+            type: 'website',
+            url: localeUrl(locale, '/blog'),
+            title,
+            description,
+        },
+        twitter: {
+            card: 'summary_large_image',
+            title,
+            description,
+        },
     };
 }
 

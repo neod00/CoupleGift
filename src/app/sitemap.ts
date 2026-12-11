@@ -11,6 +11,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const entries: MetadataRoute.Sitemap = [];
 
+  /** 페이지 하나에 대한 hreflang 세트 (ko/en/ja + x-default) */
+  const languagesFor = (path: string, available: readonly string[] = locales) => {
+    const languages: Record<string, string> = {};
+    for (const locale of available) languages[locale] = localeUrl(locale, path);
+    languages['x-default'] = localeUrl(available.includes('ko') ? 'ko' : available[0], path);
+    return languages;
+  };
+
   // 정적 페이지
   const staticPages = [
     { path: '', changeFrequency: 'daily' as const, priority: 1.0 },
@@ -28,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified: now,
         changeFrequency: page.changeFrequency,
         priority: page.priority,
+        alternates: { languages: languagesFor(page.path) },
       });
     }
   }
@@ -36,12 +45,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getAllBlogPosts();
   for (const post of posts) {
     // 글이 실제로 존재하는 언어 버전만 (시장 전용 글은 일부 언어만 있음)
-    for (const locale of getPostLocales(post)) {
+    const postLocales = getPostLocales(post);
+    for (const locale of postLocales) {
       entries.push({
         url: localeUrl(locale, `/blog/${post.id}`),
         lastModified: post.updated || post.date || now,
         changeFrequency: 'weekly' as const,
         priority: 0.7,
+        alternates: { languages: languagesFor(`/blog/${post.id}`, postLocales) },
       });
     }
   }
@@ -55,6 +66,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
         lastModified: now,
         changeFrequency: 'weekly' as const,
         priority: 0.7,
+        alternates: { languages: languagesFor(`/gift/${page.slug}`) },
       });
     }
   }
