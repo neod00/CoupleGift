@@ -2665,7 +2665,9 @@
       "priority": 1,
       "intent": "1,000円前後で気が利く手土産。日持ち・個包装・分けやすさを重視し、シーン別(職場/友人宅/実家)に。",
       "productKeywords": [],
-      "status": "pending"
+      "status": "done",
+      "publishedSlug": "souvenir-gifts-under-1000-yen",
+      "publishedAt": "2026-12-11"
     },
     {
       "locales": [
