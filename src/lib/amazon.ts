@@ -1,9 +1,9 @@
 /**
  * Amazon 링크 공용 헬퍼 (en → amazon.com, ja → amazon.co.jp)
  *
- * 제휴 태그는 Amazon 어소시에이트 승인 후 Netlify 환경변수로만 켠다:
- *   NEXT_PUBLIC_AMAZON_TAG_US  (예: giftgenie-20)
- *   NEXT_PUBLIC_AMAZON_TAG_JP  (예: giftgenie-22)
+ * 제휴 태그
+ *   NEXT_PUBLIC_AMAZON_TAG_US  미국 어소시에이트 태그. 비어 있으면 기본값 DEFAULT_US_TAG(couplegiftgen-20)을 쓴다.
+ *   NEXT_PUBLIC_AMAZON_TAG_JP  일본 어소시에이트 태그(승인 후 입력). 비어 있으면 태그 없이 일반 검색 링크.
  * 태그가 없으면 일반 검색 링크이며, 이때는 "제휴 수수료를 받는다"는 고지를 하지 않는다
  * (가입하지 않은 상태에서 Amazon Associate 라고 표시하면 사실과 다르고 Amazon 정책에도 어긋난다).
  *
@@ -11,6 +11,9 @@
  */
 
 export type AmazonMarket = 'us' | 'jp';
+
+/** 미국 어소시에이트 태그 기본값 — Netlify 환경변수가 비어 있어도 링크에 붙는다 */
+export const DEFAULT_US_TAG = 'couplegiftgen-20';
 
 /** 로케일 → Amazon 마켓 (ko 는 쿠팡을 쓰므로 null) */
 export function amazonMarketFor(locale: string): AmazonMarket | null {
@@ -22,9 +25,11 @@ export function amazonMarketFor(locale: string): AmazonMarket | null {
 /** 빌드 시점에 인라인되는 태그 (NEXT_PUBLIC_ 이므로 클라이언트에서도 사용 가능) */
 export function amazonTag(market: AmazonMarket): string {
   const raw = market === 'jp' ? process.env.NEXT_PUBLIC_AMAZON_TAG_JP : process.env.NEXT_PUBLIC_AMAZON_TAG_US;
-  const tag = (raw || '').trim();
+  const env = (raw || '').trim();
+  // 미국은 어소시에이트 승인 태그가 있으므로 환경변수가 비면 기본값을 쓴다 (일본은 승인 후 환경변수로만 켠다)
+  const candidate = env || (market === 'us' ? DEFAULT_US_TAG : '');
   // 태그 형식: 영문/숫자/하이픈 (예: name-20, name-22)
-  return /^[a-z0-9][a-z0-9-]{1,40}$/i.test(tag) ? tag : '';
+  return /^[a-z0-9][a-z0-9-]{1,40}$/i.test(candidate) ? candidate : '';
 }
 
 export function isAmazonAffiliate(locale: string): boolean {
