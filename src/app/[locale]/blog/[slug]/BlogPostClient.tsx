@@ -5,10 +5,14 @@ import { Link } from '@/i18n/navigation';
 import AdSense from '@/components/AdSense';
 import CoupangDynamicBanner from '@/components/CoupangDynamicBanner';
 import CoupangSearchWidget from '@/components/CoupangSearchWidget';
-import { ProductsForKeyword } from '@/components/ProductCard';
+import { ProductGrid } from '@/components/ProductCard';
+import InlineGiftCta from '@/components/InlineGiftCta';
 import RelatedPosts, { type RelatedPostItem, type RelatedGiftPageItem } from '@/components/RelatedPosts';
-import { amazonDisclosure, amazonSearchUrl } from '@/lib/amazon';
+import { amazonDisclosure, amazonSearchUrl, isAmazonAffiliate } from '@/lib/amazon';
 import { AMAZON_FALLBACK_KEYWORDS, amazonKeywordFromHeading, isGiftItemHeading } from '@/lib/blogAmazon';
+import { JA_AMAZON_FALLBACK_KEYWORDS, jaAmazonKeywordFromHeading } from '@/lib/blogAmazonJa';
+import { productsForSection } from '@/lib/blogKo';
+import { audienceFromText, parseBudgetFromText } from '@/lib/coupang/curatedPicks';
 
 interface BlogFaqItem {
     q: string;
@@ -52,26 +56,33 @@ function cleanHeading(raw: string): string {
 }
 
 /**
- * 영문(en) 본문에 붙는 아마존 상품 링크 카드.
- * amazonSearchUrl() 을 거치므로 tag=couplegiftgen-20 이 자동으로 붙는다.
+ * 영문(en)·일문(ja) 본문에 붙는 아마존 상품 링크 카드.
+ * amazonSearchUrl() 을 거치므로 en 은 tag=couplegiftgen-20 이 자동으로 붙고,
+ * ja 는 일본 어소시에이트 승인 전이라 태그 없이 amazon.co.jp 검색으로 간다
+ * (승인 후 NEXT_PUBLIC_AMAZON_TAG_JP 만 넣으면 같은 카드가 제휴 링크가 된다).
  */
 function AmazonPickCard({ locale, keyword, className = '' }: { locale: string; keyword: string; className?: string }) {
     const href = amazonSearchUrl(locale, keyword, { giftSuffix: false });
+    const isJa = locale === 'ja';
+    const label = isJa ? `「${keyword}」をAmazonで探す` : `Shop “${keyword}” on Amazon`;
+    const sub = isJa ? '価格・在庫はAmazon.co.jpで確認できます' : 'Prices and availability on Amazon.com';
+    // 제휴 태그가 없으면 sponsored 를 붙이지 않는다 (수수료를 받지 않는 링크)
+    const rel = isAmazonAffiliate(locale) ? 'nofollow sponsored noopener' : 'nofollow noopener';
     return (
         <a
             href={href}
             target="_blank"
-            rel="nofollow sponsored noopener"
-            aria-label={`Shop ${keyword} on Amazon`}
+            rel={rel}
+            aria-label={label}
             className={`flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 hover:bg-white/20 hover:border-white/25 transition-colors group ${className}`}
         >
             <span className="text-2xl flex-shrink-0" aria-hidden="true">🛒</span>
             <span className="flex-1 min-w-0">
                 <span className="block font-semibold text-[var(--text-main)]">
-                    Shop “{keyword}” on Amazon
+                    {label}
                 </span>
                 <span className="block text-xs text-[var(--text-main-70)] mt-0.5">
-                    Prices and availability on Amazon.com
+                    {sub}
                 </span>
             </span>
             <span className="text-[var(--text-main-70)] group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
@@ -102,9 +113,11 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
     const localData = typeof rawPost[locale] === 'object' && rawPost[locale] !== null ? rawPost[locale] : rawPost.ko;
 
     const rawFaq = Array.isArray(localData?.faq) ? localData.faq : Array.isArray(rawPost.faq) ? rawPost.faq : [];
+    // productKeywords 는 한국어(쿠팡) 키워드다. 최상위 값은 ko 판 전용이므로
+    // en/ja 에서 끌어다 쓰면 "와인 선물세트" 같은 한국어로 아마존을 검색하게 된다.
     const rawKeywords = Array.isArray(localData?.productKeywords)
         ? localData.productKeywords
-        : Array.isArray(rawPost.productKeywords) ? rawPost.productKeywords : [];
+        : locale === 'ko' && Array.isArray(rawPost.productKeywords) ? rawPost.productKeywords : [];
 
     const post: BlogPostFull = {
         id: rawPost.id,
@@ -122,34 +135,54 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
     // 상품 카드는 한국어(쿠팡 카탈로그) 전용
     const showProducts = locale === 'ko';
 
-    // 아마존 상품 링크 카드는 영문(en) 전용 (ja 는 일본 어소시에이트 승인 전까지 현행 유지)
-    const showAmazonPicks = locale === 'en';
+    // 아마존 상품 링크 카드는 영문(en)·일문(ja)
+    //   en: tag=couplegiftgen-20 (제휴) / ja: 일본 어소시에이트 승인 전이라 태그 없는 amazon.co.jp 검색 링크
+    const showAmazonPicks = locale === 'en' || locale === 'ja';
     const hasItemSections = post.content.some((paragraph) => isGiftItemHeading(paragraph));
-    const fallbackAmazonKeyword = AMAZON_FALLBACK_KEYWORDS[post.id] || '';
+    const fallbackAmazonKeyword =
+        (locale === 'ja' ? JA_AMAZON_FALLBACK_KEYWORDS[post.id] : AMAZON_FALLBACK_KEYWORDS[post.id]) || '';
+    // en 은 제휴 고지, ja 는 승인 전이라 "링크는 Amazon 검색 결과로 간다"는 안내만 나간다 (src/lib/amazon.ts)
     const showAmazonDisclosure = showAmazonPicks && (hasItemSections || fallbackAmazonKeyword !== '');
+
+    // 한국어: 제목의 예산대·대상으로 curated 상품 매칭을 보정한다
+    const koAudience = showProducts ? audienceFromText(post.title) : null;
+    const koBudget = showProducts ? parseBudgetFromText(post.title) : null;
+    const koSectionOptions = { audience: koAudience, budget: koBudget };
 
     // "## " 소제목 섹션이 끝나는 지점(다음 소제목 앞 / 본문 끝)에 상품 그리드를 넣기 위한 상태
     let sectionIndex = -1;
     let currentHeading = '';
     let currentIsGiftItem = false;
 
+    // 쿠팡 파트너스 고지문은 첫 상품 그리드 아래 한 번만 (글 하단에 이미 한 번 더 있다)
+    let koGridDisclosureShown = false;
+
+    // 본문 중간 내부 링크 CTA (ko·ja)는 소제목이 3개 이상인 글에서 2번째 섹션 뒤에 놓는다
+    const showInlineCta = locale === 'ko' || locale === 'ja';
+    const headingCount = post.content.filter((paragraph) => paragraph.startsWith('## ')).length;
+    const ctaAfterSecondSection = headingCount >= 3;
+
     const renderSectionProducts = (index: number, heading: string) => {
         if (!showProducts || index < 0 || !heading) return null;
         const keyword = post.productKeywords[index] ?? heading;
+        const products = productsForSection(keyword, heading, { ...koSectionOptions, limit: 3 });
+        if (products.length === 0) return null;
+        const withDisclosure = !koGridDisclosureShown;
+        koGridDisclosureShown = true;
         return (
-            <ProductsForKeyword
+            <ProductGrid
                 key={`products-${index}`}
-                keyword={keyword}
+                products={products}
                 title={productsTitle}
-                limit={3}
+                disclosure={withDisclosure}
             />
         );
     };
 
-    // 영문: 상품 소개 섹션 끝에 아마존 검색 링크 카드 (ko 쿠팡 그리드와 같은 위치)
+    // 영문·일문: 상품 소개 섹션 끝에 아마존 검색 링크 카드 (ko 쿠팡 그리드와 같은 위치)
     const renderSectionAmazon = (index: number, heading: string, isGiftItem: boolean) => {
         if (!showAmazonPicks || !isGiftItem || index < 0 || !heading) return null;
-        const keyword = post.productKeywords[index] || amazonKeywordFromHeading(heading);
+        const keyword = post.productKeywords[index] || (locale === 'ja' ? jaAmazonKeywordFromHeading(heading) : amazonKeywordFromHeading(heading));
         if (!keyword) return null;
         return <AmazonPickCard key={`amazon-${index}`} locale={locale} keyword={keyword} className="mt-5" />;
     };
@@ -205,6 +238,9 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                                 <>
                                     {renderSectionProducts(sectionIndex, currentHeading)}
                                     {renderSectionAmazon(sectionIndex, currentHeading, currentIsGiftItem)}
+                                    {showInlineCta && ctaAfterSecondSection && sectionIndex === 1 && (
+                                        <InlineGiftCta locale={locale} giftPages={relatedGiftPages} />
+                                    )}
                                 </>
                             );
                             sectionIndex += 1;
@@ -254,11 +290,16 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                     {/* 마지막 섹션의 상품 그리드 */}
                     {renderSectionProducts(sectionIndex, currentHeading)}
                     {renderSectionAmazon(sectionIndex, currentHeading, currentIsGiftItem)}
-                    {/* 상품 소개 섹션이 없는 가이드형 영문 글: 마지막에 아마존 검색 카드 1개 */}
+                    {/* 상품 소개 섹션이 없는 가이드형 영문·일문 글: 마지막에 아마존 검색 카드 1개 */}
                     {showAmazonPicks && !hasItemSections && fallbackAmazonKeyword !== '' && (
                         <AmazonPickCard locale={locale} keyword={fallbackAmazonKeyword} className="mt-8" />
                     )}
                 </div>
+
+                {/* 소제목이 적은 글은 본문 끝에서 내부 링크 CTA 한 번 */}
+                {showInlineCta && !ctaAfterSecondSection && (
+                    <InlineGiftCta locale={locale} giftPages={relatedGiftPages} />
+                )}
 
                 {/* 선택적 FAQ (포스트 JSON 의 faq: [{ q, a }]) */}
                 {post.faq.length > 0 && (

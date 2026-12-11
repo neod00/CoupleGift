@@ -102,6 +102,11 @@ export default async function BlogPostPage({ params }: any) {
         datePublished: post.date,
         dateModified: post.updated || post.date,
         inLanguage: locale,
+        // 카테고리를 섹션으로 알려 주면 검색엔진이 주제를 더 잘 묶는다
+        ...(localData?.category ? { articleSection: localData.category } : {}),
+        ...(Array.isArray(localData?.productKeywords) && localData.productKeywords.length > 0
+            ? { keywords: localData.productKeywords.join(', ') }
+            : {}),
         mainEntityOfPage: localeUrl(locale, `/blog/${slug}`),
         ...(image ? { image } : {}),
         author: {
