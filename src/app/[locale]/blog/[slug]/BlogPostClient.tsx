@@ -7,6 +7,8 @@ import CoupangDynamicBanner from '@/components/CoupangDynamicBanner';
 import CoupangSearchWidget from '@/components/CoupangSearchWidget';
 import { ProductsForKeyword } from '@/components/ProductCard';
 import RelatedPosts, { type RelatedPostItem, type RelatedGiftPageItem } from '@/components/RelatedPosts';
+import { amazonDisclosure, amazonSearchUrl } from '@/lib/amazon';
+import { AMAZON_FALLBACK_KEYWORDS, amazonKeywordFromHeading, isGiftItemHeading } from '@/lib/blogAmazon';
 
 interface BlogFaqItem {
     q: string;
@@ -47,6 +49,34 @@ function cleanHeading(raw: string): string {
         text = text.replace(leadingNumber, '').replace(leadingEmoji, '').trim();
     }
     return text;
+}
+
+/**
+ * 영문(en) 본문에 붙는 아마존 상품 링크 카드.
+ * amazonSearchUrl() 을 거치므로 tag=couplegiftgen-20 이 자동으로 붙는다.
+ */
+function AmazonPickCard({ locale, keyword, className = '' }: { locale: string; keyword: string; className?: string }) {
+    const href = amazonSearchUrl(locale, keyword, { giftSuffix: false });
+    return (
+        <a
+            href={href}
+            target="_blank"
+            rel="nofollow sponsored noopener"
+            aria-label={`Shop ${keyword} on Amazon`}
+            className={`flex items-center gap-4 rounded-2xl border border-white/15 bg-white/10 px-5 py-4 hover:bg-white/20 hover:border-white/25 transition-colors group ${className}`}
+        >
+            <span className="text-2xl flex-shrink-0" aria-hidden="true">🛒</span>
+            <span className="flex-1 min-w-0">
+                <span className="block font-semibold text-[var(--text-main)]">
+                    Shop “{keyword}” on Amazon
+                </span>
+                <span className="block text-xs text-[var(--text-main-70)] mt-0.5">
+                    Prices and availability on Amazon.com
+                </span>
+            </span>
+            <span className="text-[var(--text-main-70)] group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
+        </a>
+    );
 }
 
 export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [], relatedGiftPages = [] }: BlogPostClientProps) {
@@ -92,9 +122,16 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
     // 상품 카드는 한국어(쿠팡 카탈로그) 전용
     const showProducts = locale === 'ko';
 
+    // 아마존 상품 링크 카드는 영문(en) 전용 (ja 는 일본 어소시에이트 승인 전까지 현행 유지)
+    const showAmazonPicks = locale === 'en';
+    const hasItemSections = post.content.some((paragraph) => isGiftItemHeading(paragraph));
+    const fallbackAmazonKeyword = AMAZON_FALLBACK_KEYWORDS[post.id] || '';
+    const showAmazonDisclosure = showAmazonPicks && (hasItemSections || fallbackAmazonKeyword !== '');
+
     // "## " 소제목 섹션이 끝나는 지점(다음 소제목 앞 / 본문 끝)에 상품 그리드를 넣기 위한 상태
     let sectionIndex = -1;
     let currentHeading = '';
+    let currentIsGiftItem = false;
 
     const renderSectionProducts = (index: number, heading: string) => {
         if (!showProducts || index < 0 || !heading) return null;
@@ -107,6 +144,14 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                 limit={3}
             />
         );
+    };
+
+    // 영문: 상품 소개 섹션 끝에 아마존 검색 링크 카드 (ko 쿠팡 그리드와 같은 위치)
+    const renderSectionAmazon = (index: number, heading: string, isGiftItem: boolean) => {
+        if (!showAmazonPicks || !isGiftItem || index < 0 || !heading) return null;
+        const keyword = post.productKeywords[index] || amazonKeywordFromHeading(heading);
+        if (!keyword) return null;
+        return <AmazonPickCard key={`amazon-${index}`} locale={locale} keyword={keyword} className="mt-5" />;
     };
 
     return (
@@ -139,6 +184,13 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                     {post.title}
                 </h1>
 
+                {/* 아마존 어소시에이트 고지 (en 전용·상품 링크가 있는 글에서만) */}
+                {showAmazonDisclosure && (
+                    <p className="text-xs text-[var(--text-main-70)] bg-[var(--surface-mixed)] rounded-xl px-4 py-3 mb-6">
+                        💡 {amazonDisclosure(locale)}
+                    </p>
+                )}
+
                 <div className="space-y-6 text-[var(--text-main-90)] leading-relaxed">
                     {post.content.map((paragraph, idx) => {
                         // 본문 중간 In-article 광고: 도입부 뒤(3번째 문단 앞)와 본문 중간 지점에 삽입
@@ -149,9 +201,15 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                         let previousSectionProducts: React.ReactNode = null;
                         const isHeading = paragraph.startsWith('## ');
                         if (isHeading) {
-                            previousSectionProducts = renderSectionProducts(sectionIndex, currentHeading);
+                            previousSectionProducts = (
+                                <>
+                                    {renderSectionProducts(sectionIndex, currentHeading)}
+                                    {renderSectionAmazon(sectionIndex, currentHeading, currentIsGiftItem)}
+                                </>
+                            );
                             sectionIndex += 1;
                             currentHeading = cleanHeading(paragraph);
+                            currentIsGiftItem = isGiftItemHeading(paragraph);
                         }
 
                         let node: React.ReactNode;
@@ -195,6 +253,11 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                     })}
                     {/* 마지막 섹션의 상품 그리드 */}
                     {renderSectionProducts(sectionIndex, currentHeading)}
+                    {renderSectionAmazon(sectionIndex, currentHeading, currentIsGiftItem)}
+                    {/* 상품 소개 섹션이 없는 가이드형 영문 글: 마지막에 아마존 검색 카드 1개 */}
+                    {showAmazonPicks && !hasItemSections && fallbackAmazonKeyword !== '' && (
+                        <AmazonPickCard locale={locale} keyword={fallbackAmazonKeyword} className="mt-8" />
+                    )}
                 </div>
 
                 {/* 선택적 FAQ (포스트 JSON 의 faq: [{ q, a }]) */}
@@ -227,7 +290,7 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                 <RelatedPosts locale={locale} posts={relatedPosts} giftPages={relatedGiftPages} />
 
                 <div className="mt-12 pt-8 border-t border-white/10 text-center">
-                    {/* 상품 카드(쿠팡)는 ko 에만 있으므로 제휴 고지도 ko 에만. en/ja 블로그에는 제휴 링크가 없다 */}
+                    {/* 상품 카드(쿠팡)는 ko 에만 있으므로 제휴 고지도 ko 에만. en 블로그는 본문 상단 아마존 고지로 대신한다 */}
                     {locale === 'ko' && (
                       <p className="text-xs text-[var(--text-main-70)] bg-[var(--surface-mixed)] inline-block px-4 py-2 rounded-full mb-6">
                         💡 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.

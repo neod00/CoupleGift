@@ -37,12 +37,23 @@ export function isAmazonAffiliate(locale: string): boolean {
   return market ? amazonTag(market) !== '' : false;
 }
 
-/** Amazon 검색 링크. 태그가 설정돼 있으면 tag= 를 붙인다 */
-export function amazonSearchUrl(locale: string, keyword: string): string {
+/**
+ * Amazon 검색 링크. 태그가 설정돼 있으면 tag= 를 붙인다.
+ *
+ * 기본값은 검색어 뒤에 "gift"/" ギフト"를 붙인다(선물 가이드 페이지용).
+ * 블로그 본문처럼 이미 상품명이 명확한 경우에는 { giftSuffix: false } 로 붙이지 않는다.
+ */
+export function amazonSearchUrl(
+  locale: string,
+  keyword: string,
+  options: { giftSuffix?: boolean } = {},
+): string {
   const market = amazonMarketFor(locale) ?? 'us';
+  const { giftSuffix = true } = options;
+  const suffix = giftSuffix ? (market === 'jp' ? ' ギフト' : ' gift') : '';
   const base = market === 'jp'
-    ? `https://www.amazon.co.jp/s?k=${encodeURIComponent(`${keyword} ギフト`)}`
-    : `https://www.amazon.com/s?k=${encodeURIComponent(`${keyword} gift`)}`;
+    ? `https://www.amazon.co.jp/s?k=${encodeURIComponent(`${keyword}${suffix}`)}`
+    : `https://www.amazon.com/s?k=${encodeURIComponent(`${keyword}${suffix}`)}`;
   const tag = amazonTag(market);
   return tag ? `${base}&tag=${encodeURIComponent(tag)}` : base;
 }
