@@ -84,8 +84,8 @@ export default function ResultPage() {
 
     return (
         <div className="max-w-4xl mx-auto">
-            {/* 상단 광고 - 결과 페이지 전용 */}
-            <AdSense adFormat="banner" className="mb-6" />
+            {/* 상단 광고 - 결과 페이지 전용 (제목 바로 위 초상단 배치라 모바일에서는 숨김) */}
+            <AdSense adFormat="banner" className="mb-6" hideOnMobile />
 
             {loading ? (
                 <div className="fade-in"><LoadingSpinner /></div>
@@ -99,9 +99,9 @@ export default function ResultPage() {
                 </div>
             )}
 
-            {/* 하단 추가 광고 */}
+            {/* 하단 추가 광고: 추천 카드 아래 중복 디스플레이라 모바일에서는 숨김 */}
             <div className="mt-8">
-                <AdSense adFormat="auto" className="mb-6" />
+                <AdSense adFormat="auto" className="mb-6" hideOnMobile />
             </div>
 
             {/* 관련 선물 가이드 내부 링크 (SEO + 페이지뷰 증대) */}

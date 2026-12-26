@@ -12,6 +12,8 @@ import { ThemeProvider } from '@/context/ThemeContext';
 import ThemeWrapper from '@/components/ThemeWrapper';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import AdSenseScript from '@/components/AdSenseScript';
+import { ADSENSE_PUBLISHER_ID } from '@/config/adsense';
 import { Inter } from 'next/font/google';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -68,6 +70,11 @@ export async function generateMetadata({ params }: any): Promise<Metadata> {
             title: metadata?.ogTitle || titles[locale] || titles.ko,
             description: metadata?.ogDescription || descriptions[locale] || descriptions.ko,
         },
+        // 애드센스 스크립트는 이제 운영 도메인에서만 JS 로 주입되므로(AdSenseScript),
+        // 크롤러/사이트 확인이 HTML 만으로도 계정을 알아볼 수 있게 메타 태그를 함께 둔다.
+        other: {
+            'google-adsense-account': ADSENSE_PUBLISHER_ID,
+        },
         verification: {
             google: 'P6X5BpKy6Tqy78Teu6aFK1jQB1ZyyxpP9tFKHa4OOgA',
             // 네이버 서치어드바이저(https://searchadvisor.naver.com) 사이트 인증 코드.
@@ -103,7 +110,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
     return (
         <html lang={locale}>
             <head>
-                <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5907754718994620" crossOrigin="anonymous"></script>
+                {/* 애드센스 스크립트: 운영 도메인(couplegift.netlify.app)에서만 주입된다.
+                    localhost·127.0.0.1·Netlify 프리뷰 호스트에서는 로드 자체가 막힌다. */}
+                <AdSenseScript />
                 {/* Google Analytics 4 — NEXT_PUBLIC_GA_ID 환경변수 설정 시에만 로드 */}
                 {process.env.NEXT_PUBLIC_GA_ID && (
                     <>

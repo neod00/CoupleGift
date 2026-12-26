@@ -57,6 +57,18 @@
   - 페이지뷰는 있는데 노출수가 0 → 광고 송출 문제 (1-1, 1-2 다시 확인)
   - 페이지뷰 자체가 거의 0 → 트래픽 문제 (아래 2단계)
 
+### 1-5. 광고 로드·배치 규칙 (2026-12-26)
+
+- **운영 호스트 전용 로드**: 애드센스 스크립트(`AdSenseScript`)와 `<ins class="adsbygoogle">`는
+  `couplegift.netlify.app` 에서만 로드·렌더된다(`src/config/adsense.ts` 의 `ADSENSE_ALLOWED_HOSTS`).
+  `localhost` · `127.0.0.1` · `deploy-preview-*--couplegift.netlify.app` 같은 프리뷰/브랜치 호스트에서는
+  스크립트 요청조차 나가지 않아 AdSense 보고서의 `Sites` 에 가짜 호스트가 섞이지 않는다.
+  커스텀 도메인을 연결하면 Netlify 환경변수 `NEXT_PUBLIC_ADSENSE_ALLOWED_HOSTS=domain.com,www.domain.com` 으로 추가한다.
+- **모바일 배치**: 푸터 배너·페이지 최하단 배너·결과 페이지 초상단/하단 중복 배너는 `hideOnMobile` 로
+  모바일에서 렌더하지 않는다(데스크톱은 유지). 블로그 본문은 `couplegift-in-article` 단위만 남기고
+  문단 사이(소제목 바로 앞·뒤 제외)에 1~3개(긴 글 36문단 이상은 3개)를 고르게 배치한다.
+- **검증**: AdSense → 보고서 → `Sites` 에 `couplegift.netlify.app` 외 호스트가 사라지는지 확인.
+
 ---
 
 ## 2단계. 트래픽 만들기 — 한국 사이트는 네이버가 절반이다

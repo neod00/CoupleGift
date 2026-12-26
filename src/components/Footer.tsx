@@ -46,9 +46,11 @@ const Footer: React.FC = () => {
             </div>
 
             <div className="max-w-4xl mx-auto mb-8">
+                {/* 페이지 최하단 구석이라 모바일 Active View 가 낮다 → 모바일에서는 렌더하지 않는다 */}
                 <AdSense
                     adFormat="banner"
                     className="mb-8"
+                    hideOnMobile
                 />
             </div>
 

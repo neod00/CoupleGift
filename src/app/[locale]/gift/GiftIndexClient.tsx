@@ -141,7 +141,8 @@ export default function GiftIndex() {
         </Link>
       </div>
 
-      <AdSense adFormat="rectangle" className="mb-6" />
+      {/* 하단 사각형 광고: 모바일에서는 숨기고 상단 배너만 남긴다 */}
+      <AdSense adFormat="rectangle" className="mb-6" hideOnMobile />
     </div>
   );
 }

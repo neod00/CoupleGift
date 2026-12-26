@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
-import { ADSENSE_PUBLISHER_ID, AD_SLOTS } from '@/config/adsense';
+import React, { useEffect, useRef, useState } from 'react';
+import { ADSENSE_PUBLISHER_ID, AD_SLOTS, isAdSenseAllowedHost } from '@/config/adsense';
 
 // Window 객체에 adsbygoogle 속성 타입 정의
 declare global {
@@ -18,7 +18,16 @@ interface AdSenseProps {
   displayAd?: boolean;
   adLayout?: string;
   adLayoutKey?: string;
+  /**
+   * true 면 모바일(768px 미만)에서는 슬롯을 아예 렌더링하지 않는다.
+   * 화면 밖 구석(푸터·페이지 최하단)처럼 Active View 가 낮은 display 배치에 쓴다.
+   * CSS 로 숨기지 않고 렌더/푸시 자체를 막아 빈 공간이나 미노출 슬롯이 남지 않게 한다.
+   */
+  hideOnMobile?: boolean;
 }
+
+/** Tailwind `md` 브레이크포인트(768px) 기준 모바일 판별 */
+const MOBILE_MEDIA_QUERY = '(max-width: 767px)';
 
 const AdSense: React.FC<AdSenseProps> = ({
   adSlot,
@@ -28,6 +37,7 @@ const AdSense: React.FC<AdSenseProps> = ({
   displayAd = true,
   adLayout,
   adLayoutKey,
+  hideOnMobile = false,
 }) => {
   const publisherId = ADSENSE_PUBLISHER_ID;
 
@@ -40,10 +50,32 @@ const AdSense: React.FC<AdSenseProps> = ({
   const adRef = useRef<HTMLDivElement>(null);
   const pushed = useRef(false);
 
-  const shouldRender = displayAd && !!publisherId && !!resolvedSlot;
+  // 호스트(운영 도메인) 판별은 하이드레이션 뒤에만 한다.
+  // SSR 과 첫 클라이언트 렌더에서는 둘 다 null 을 렌더하므로 하이드레이션 미스매치가 없다.
+  const [canLoadAds, setCanLoadAds] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    if (!shouldRender || pushed.current) {
+    setCanLoadAds(isAdSenseAllowedHost());
+    if (!hideOnMobile) return;
+    const mq = window.matchMedia(MOBILE_MEDIA_QUERY);
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, [hideOnMobile]);
+
+  // 운영 도메인이 아니거나(localhost·프리뷰), 슬롯 ID 가 없거나, 모바일 숨김 배치면 렌더하지 않는다.
+  const shouldRender =
+    canLoadAds && displayAd && !!publisherId && !!resolvedSlot && !(hideOnMobile && isMobile);
+
+  useEffect(() => {
+    if (!shouldRender) {
+      // 모바일↔데스크톱 전환 등으로 슬롯이 사라졌다 다시 생길 때 새 <ins> 에 다시 push 하도록 초기화
+      pushed.current = false;
+      return;
+    }
+    if (pushed.current) {
       return;
     }
     try {
@@ -58,35 +90,9 @@ const AdSense: React.FC<AdSenseProps> = ({
     }
   }, [shouldRender]);
 
-  if (!displayAd) {
-    return null;
-  }
-
-  // 슬롯 ID가 없으면: 프로덕션에서는 아무것도 렌더링하지 않음
-  // (data-ad-slot 없는 <ins>는 광고가 채워지지 않아 빈 공간만 남는다)
-  if (!resolvedSlot) {
-    if (process.env.NODE_ENV === 'development') {
-      return (
-        <div className={`adsense-placeholder ${className}`} style={{
-          display: 'block',
-          textAlign: 'center',
-          minHeight: '90px',
-          backgroundColor: 'rgba(255, 255, 255, 0.05)',
-          border: '1px dashed rgba(255, 255, 255, 0.2)',
-          borderRadius: '12px',
-          color: 'rgba(255, 255, 255, 0.5)',
-          fontSize: '12px',
-          padding: '20px',
-          lineHeight: 1.5,
-          ...adStyle
-        }}>
-          <div>📢 광고 영역 (슬롯 미설정)</div>
-          <div style={{ fontSize: '10px', marginTop: '8px', opacity: 0.7 }}>
-            src/config/adsense.ts 에 AdSense 광고 단위 슬롯 ID를 설정하세요
-          </div>
-        </div>
-      );
-    }
+  // 슬롯 ID 가 없거나 운영 호스트가 아니면 아무것도 렌더링하지 않는다
+  // (data-ad-slot 없는 <ins>나 숨겨진 슬롯은 빈 공간/미노출만 남긴다)
+  if (!shouldRender) {
     return null;
   }
 
