@@ -34,6 +34,11 @@
     --text-main: #ffffff;
     --text-main-70: rgba(255, 255, 255, 0.7);
     --text-main-90: rgba(255, 255, 255, 0.9);
+
+    /* 제휴 대가성 고지 배너: 밝은 무지개 배경 위에서 또렷하게 보이도록 어두운 반투명 */
+    --notice-bg: rgba(15, 23, 42, 0.55);
+    --notice-border: rgba(255, 255, 255, 0.45);
+    --notice-text: #ffffff;
   }
 
   /* THEME: MZ NEWTRO (Pixel/Neon) */
@@ -47,6 +52,10 @@
     --text-main: #000000;
     --text-main-70: rgba(0, 0, 0, 0.7);
     --text-main-90: rgba(0, 0, 0, 0.9);
+
+    --notice-bg: #FFFFFF;
+    --notice-border: #000000;
+    --notice-text: #000000;
 
     --card-bg: #FFFFFF;
     --card-border: 4px solid #000000;
@@ -90,6 +99,10 @@
     --text-main-70: rgba(74, 74, 74, 0.7);
     --text-main-90: rgba(74, 74, 74, 0.9);
 
+    --notice-bg: rgba(255, 255, 255, 0.9);
+    --notice-border: rgba(74, 74, 74, 0.3);
+    --notice-text: #3a3a3a;
+
     --btn-primary-bg: linear-gradient(to right, #a18cd1 0%, #fbc2eb 100%);
     --btn-primary-text: white;
     --btn-primary-shadow: 0 10px 20px rgba(161, 140, 209, 0.3);
@@ -122,6 +135,10 @@
     --text-main: #ffffff;
     --text-main-70: rgba(255, 255, 255, 0.7);
     --text-main-90: rgba(255, 255, 255, 0.9);
+
+    --notice-bg: #1C1C1C;
+    --notice-border: #CCFF00;
+    --notice-text: #FFFFFF;
 
     --btn-primary-bg: #CCFF00;
     --btn-primary-text: #000000;
@@ -157,6 +174,10 @@
     --text-main-70: rgba(93, 64, 55, 0.7);
     --text-main-90: rgba(93, 64, 55, 0.9);
 
+    --notice-bg: #FFFFFF;
+    --notice-border: #FFB74D;
+    --notice-text: #5D4037;
+
     --btn-primary-bg: #29B6F6;
     /* Light Blue */
     --btn-primary-text: white;
@@ -191,6 +212,10 @@
     --text-main: #000000;
     --text-main-70: rgba(0, 0, 0, 0.7);
     --text-main-90: rgba(0, 0, 0, 0.9);
+
+    --notice-bg: #ffffff;
+    --notice-border: #ff69b4;
+    --notice-text: #000000;
 
     --btn-primary-bg: #ff69b4;
     --btn-primary-text: white;

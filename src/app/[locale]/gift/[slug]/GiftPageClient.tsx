@@ -5,7 +5,8 @@ import { Link } from '@/i18n/navigation';
 import AdSense from '@/components/AdSense';
 import CoupangDynamicBanner from '@/components/CoupangDynamicBanner';
 import CoupangSearchWidget from '@/components/CoupangSearchWidget';
-import { ProductGrid } from '@/components/ProductCard';
+import { ProductGrid, COUPANG_DISCLOSURE } from '@/components/ProductCard';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure';
 import RelatedPosts, { type RelatedPostItem } from '@/components/RelatedPosts';
 import ShareGiftList from '@/components/ShareGiftList';
 import { getProductsForKeyword, getProductsForText } from '@/lib/coupang/catalog';
@@ -169,13 +170,17 @@ export default function GiftPageClient({ page, locale, relatedPosts = [] }: Gift
             <h2 className="text-2xl font-bold text-[var(--text-main)] mb-6 text-center">
               🛒 {l.curatedTitle}
             </h2>
+            {/* 제휴 대가성 고지: 상품 카드 목록 위(첫 상품 앞)에 명확히 노출 */}
+            <AffiliateDisclosure className="mb-6">
+              {locale === 'ko' ? COUPANG_DISCLOSURE : amazonDisclosure(locale)}
+            </AffiliateDisclosure>
             <ProductGrid products={curatedProducts} disclosure={false} />
-            <div className="text-center mt-6 mb-2">
-              <p className="text-xs text-[var(--text-main-70)] bg-[var(--surface-mixed)] inline-block px-4 py-2 rounded-full">
-                💡 {locale === 'ko' ? '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.' : amazonDisclosure(locale)}
-              </p>
-            </div>
           </section>
+        )}
+
+        {/* en/ja: 아마존 검색 링크가 있는 언어는 추천 목록 위에 아마존 고지 문구를 노출 */}
+        {locale !== 'ko' && (
+          <AffiliateDisclosure className="mb-8">{amazonDisclosure(locale)}</AffiliateDisclosure>
         )}
 
         {/* 상단 광고 */}
