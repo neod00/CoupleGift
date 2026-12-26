@@ -5,7 +5,8 @@ import { Link } from '@/i18n/navigation';
 import AdSense from '@/components/AdSense';
 import CoupangDynamicBanner from '@/components/CoupangDynamicBanner';
 import CoupangSearchWidget from '@/components/CoupangSearchWidget';
-import { ProductGrid } from '@/components/ProductCard';
+import { ProductGrid, COUPANG_DISCLOSURE } from '@/components/ProductCard';
+import AffiliateDisclosure from '@/components/AffiliateDisclosure';
 import InlineGiftCta from '@/components/InlineGiftCta';
 import RelatedPosts, { type RelatedPostItem, type RelatedGiftPageItem } from '@/components/RelatedPosts';
 import { amazonDisclosure, amazonSearchUrl, isAmazonAffiliate } from '@/lib/amazon';
@@ -193,9 +194,6 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
     // 본문 중간 In-article 광고 위치: 문단 사이(소제목 바로 앞·뒤 제외)에 고르게 배치
     const inArticleAdIndices = pickInArticleAdIndices(post.content);
 
-    // 쿠팡 파트너스 고지문은 첫 상품 그리드 아래 한 번만 (글 하단에 이미 한 번 더 있다)
-    let koGridDisclosureShown = false;
-
     // 본문 중간 내부 링크 CTA (ko·ja)는 소제목이 3개 이상인 글에서 2번째 섹션 뒤에 놓는다
     const showInlineCta = locale === 'ko' || locale === 'ja';
     const headingCount = post.content.filter((paragraph) => paragraph.startsWith('## ')).length;
@@ -206,14 +204,13 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
         const keyword = post.productKeywords[index] ?? heading;
         const products = productsForSection(keyword, heading, { ...koSectionOptions, limit: 3 });
         if (products.length === 0) return null;
-        const withDisclosure = !koGridDisclosureShown;
-        koGridDisclosureShown = true;
+        // 제휴 고지는 본문 최상단 배너(+ 글 하단)에서 한 번 노출하므로 그리드마다 반복하지 않는다
         return (
             <ProductGrid
                 key={`products-${index}`}
                 products={products}
                 title={productsTitle}
-                disclosure={withDisclosure}
+                disclosure={false}
             />
         );
     };
@@ -256,11 +253,14 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                     {post.title}
                 </h1>
 
-                {/* 아마존 어소시에이트 고지 (en 전용·상품 링크가 있는 글에서만) */}
+                {/* 쿠팡 파트너스 대가성 고지 (ko): 본문·비교표·첫 상품 섹션보다 위에 명확히 */}
+                {locale === 'ko' && (
+                    <AffiliateDisclosure className="mb-6">{COUPANG_DISCLOSURE}</AffiliateDisclosure>
+                )}
+
+                {/* 아마존 어소시에이트 고지 (en/ja 전용·상품 링크가 있는 글에서만) */}
                 {showAmazonDisclosure && (
-                    <p className="text-xs text-[var(--text-main-70)] bg-[var(--surface-mixed)] rounded-xl px-4 py-3 mb-6">
-                        💡 {amazonDisclosure(locale)}
-                    </p>
+                    <AffiliateDisclosure className="mb-6">{amazonDisclosure(locale)}</AffiliateDisclosure>
                 )}
 
                 <div className="space-y-6 text-[var(--text-main-90)] leading-relaxed">
@@ -371,9 +371,7 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                 <div className="mt-12 pt-8 border-t border-white/10 text-center">
                     {/* 상품 카드(쿠팡)는 ko 에만 있으므로 제휴 고지도 ko 에만. en 블로그는 본문 상단 아마존 고지로 대신한다 */}
                     {locale === 'ko' && (
-                      <p className="text-xs text-[var(--text-main-70)] bg-[var(--surface-mixed)] inline-block px-4 py-2 rounded-full mb-6">
-                        💡 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
-                      </p>
+                      <AffiliateDisclosure className="mb-6">{COUPANG_DISCLOSURE}</AffiliateDisclosure>
                     )}
                     {locale === 'ko' && <CoupangDynamicBanner />}
                     

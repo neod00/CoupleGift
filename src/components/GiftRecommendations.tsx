@@ -3,21 +3,19 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { GiftRecommendation } from '../types/gift';
-import { ProductGrid } from '@/components/ProductCard';
+import { ProductGrid, COUPANG_DISCLOSURE } from '@/components/ProductCard';
 import ShareGiftList from './ShareGiftList';
 import AdSense from './AdSense';
 import CoupangDynamicBanner from './CoupangDynamicBanner';
 import CoupangSearchWidget from './CoupangSearchWidget';
 import { amazonDisclosure, amazonSearchUrl } from '@/lib/amazon';
+import AffiliateDisclosure from './AffiliateDisclosure';
 
 interface GiftRecommendationsProps {
   recommendations: GiftRecommendation[];
   onRegenerate: () => void;
   onBackToForm: () => void;
 }
-
-/** 쿠팡 파트너스 정책상 상품 링크 근처에 반드시 노출해야 하는 문구 (결과 섹션 전체에 한 번만) */
-const COUPANG_DISCLOSURE_KO = '이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.';
 
 /** 실제 상품이 매칭된 추천인지 (링크가 파트너스 추적 상품 URL 인지) */
 function hasRealProduct(gift: GiftRecommendation): boolean {
@@ -162,96 +160,94 @@ const GiftRecommendations: React.FC<GiftRecommendationsProps> = ({
       {/* 상단 광고 */}
       <AdSense adFormat="banner" className="mb-4" />
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {recommendations.map((gift, index) => {
-          const href = shopHref(gift);
-          const moreOptions = isKo && gift.products && gift.products.length > 1 ? gift.products.slice(1, 3) : [];
+      {/* 제휴(쿠팡 파트너스·Amazon) 대가성 고지: 상품 목록 위(첫 상품 앞)에 명확히 노출 */}
+      <div className="space-y-4">
+        <AffiliateDisclosure>{isKo ? COUPANG_DISCLOSURE : amazonDisclosure(locale)}</AffiliateDisclosure>
 
-          return (
-            <div
-              key={gift.id}
-              className="card group hover:scale-105 transition-all duration-300"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <div className="relative mb-6 overflow-hidden rounded-xl">
-                <GiftImage gift={gift} />
-                <div className="absolute top-4 right-4">
-                  <span className="glass-card px-3 py-1 text-sm font-semibold text-white bg-white/20">
-                    <span className="mr-1">🏷️</span>
-                    {gift.category}
-                  </span>
-                </div>
-                {isKo && gift.products?.[0]?.isRocket && (
-                  <span className="absolute top-4 left-4 text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white shadow">
-                    🚀 로켓배송
-                  </span>
-                )}
-              </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {recommendations.map((gift, index) => {
+            const href = shopHref(gift);
+            const moreOptions = isKo && gift.products && gift.products.length > 1 ? gift.products.slice(1, 3) : [];
 
-              <div className="space-y-4">
-                <div>
-                  <h3 className="text-xl font-bold text-gray-800 mb-2 group-hover:text-purple-600 transition-colors">
-                    {gift.title}
-                  </h3>
-                  <p className="text-gray-600 leading-relaxed">{gift.description}</p>
-                  {isKo && hasRealProduct(gift) && gift.products?.[0]?.productName && (
-                    <p className="mt-2 text-xs text-gray-500 line-clamp-2" title={gift.products[0].productName}>
-                      🛒 {gift.products[0].productName}
-                    </p>
-                  )}
-                </div>
-
-                <div className="flex justify-between items-center">
-                  <div>
-                    <div className="text-2xl font-bold gradient-text">
-                      {gift.price}
-                    </div>
-                    <div className="text-[11px] text-gray-500 mt-0.5">{priceNote(gift)}</div>
+            return (
+              <div
+                key={gift.id}
+                className="card group hover:scale-105 transition-all duration-300"
+                style={{ animationDelay: `${index * 0.1}s` }}
+              >
+                <div className="relative mb-6 overflow-hidden rounded-xl">
+                  <GiftImage gift={gift} />
+                  <div className="absolute top-4 right-4">
+                    <span className="glass-card px-3 py-1 text-sm font-semibold text-white bg-white/20">
+                      <span className="mr-1">🏷️</span>
+                      {gift.category}
+                    </span>
                   </div>
-                  {/* 평점/리뷰 수는 실제 데이터가 있을 때만 렌더링 (서버가 값을 주지 않으면 표시 안 함) */}
-                  {gift.rating && (
-                    <div className="flex items-center gap-1 glass-card px-2 py-1">
-                      <span className="text-yellow-400 text-lg">⭐</span>
-                      <span className="text-sm font-semibold text-gray-700">
-                        {gift.rating}
-                      </span>
-                      {gift.reviewCount && (
-                        <span className="text-xs text-gray-500">
-                          ({gift.reviewCount}{reviewSuffix[locale] || ''})
-                        </span>
-                      )}
-                    </div>
+                  {isKo && gift.products?.[0]?.isRocket && (
+                    <span className="absolute top-4 left-4 text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-500 text-white shadow">
+                      🚀 로켓배송
+                    </span>
                   )}
                 </div>
 
-                {/* 파트너스 정책: API 가 준 추적 URL 을 그대로 사용, 파라미터 추가/변경 금지 */}
-                <a
-                  href={href}
-                  target="_blank"
-                  rel="nofollow sponsored noopener"
-                  aria-label={`${gift.title} - ${shopLabel(gift)}`}
-                  className="btn-primary w-full inline-flex items-center justify-center text-center text-base py-3 group-hover:shadow-2xl transition-all duration-300"
-                >
-                  <span className="text-lg mr-2">🛒</span>
-                  {shopLabel(gift)}
-                  <span className="text-lg ml-2">💎</span>
-                </a>
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-xl font-bold text-gray-800 mb-2 group-hover:text-purple-600 transition-colors">
+                      {gift.title}
+                    </h3>
+                    <p className="text-gray-600 leading-relaxed">{gift.description}</p>
+                    {isKo && hasRealProduct(gift) && gift.products?.[0]?.productName && (
+                      <p className="mt-2 text-xs text-gray-500 line-clamp-2" title={gift.products[0].productName}>
+                        🛒 {gift.products[0].productName}
+                      </p>
+                    )}
+                  </div>
 
-                {/* 같은 키워드의 다른 실제 상품 (고지 문구는 결과 섹션 하단에 한 번만) */}
-                {moreOptions.length > 0 && (
-                  <ProductGrid products={moreOptions} title="다른 옵션" disclosure={false} />
-                )}
+                  <div className="flex justify-between items-center">
+                    <div>
+                      <div className="text-2xl font-bold gradient-text">
+                        {gift.price}
+                      </div>
+                      <div className="text-[11px] text-gray-500 mt-0.5">{priceNote(gift)}</div>
+                    </div>
+                    {/* 평점/리뷰 수는 실제 데이터가 있을 때만 렌더링 (서버가 값을 주지 않으면 표시 안 함) */}
+                    {gift.rating && (
+                      <div className="flex items-center gap-1 glass-card px-2 py-1">
+                        <span className="text-yellow-400 text-lg">⭐</span>
+                        <span className="text-sm font-semibold text-gray-700">
+                          {gift.rating}
+                        </span>
+                        {gift.reviewCount && (
+                          <span className="text-xs text-gray-500">
+                            ({gift.reviewCount}{reviewSuffix[locale] || ''})
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 파트너스 정책: API 가 준 추적 URL 을 그대로 사용, 파라미터 추가/변경 금지 */}
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="nofollow sponsored noopener"
+                    aria-label={`${gift.title} - ${shopLabel(gift)}`}
+                    className="btn-primary w-full inline-flex items-center justify-center text-center text-base py-3 group-hover:shadow-2xl transition-all duration-300"
+                  >
+                    <span className="text-lg mr-2">🛒</span>
+                    {shopLabel(gift)}
+                    <span className="text-lg ml-2">💎</span>
+                  </a>
+
+                  {/* 같은 키워드의 다른 실제 상품 (제휴 고지는 상품 목록 상단·하단 배너에 노출) */}
+                  {moreOptions.length > 0 && (
+                    <ProductGrid products={moreOptions} title="다른 옵션" disclosure={false} />
+                  )}
+                </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* 결과 섹션 전체에 대한 파트너스 고지 (상품 링크 바로 아래, 한 번만) */}
-      <div className="text-center mt-6 mb-2">
-        <p className="text-xs text-[var(--text-main-70)] bg-[var(--surface-mixed)] inline-block px-4 py-2 rounded-full">
-          💡 {isKo ? COUPANG_DISCLOSURE_KO : amazonDisclosure(locale)}
-        </p>
+            );
+          })}
+        </div>
       </div>
 
       <CoupangDynamicBanner />
