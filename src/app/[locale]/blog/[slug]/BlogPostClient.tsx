@@ -14,6 +14,42 @@ import { JA_AMAZON_FALLBACK_KEYWORDS, jaAmazonKeywordFromHeading } from '@/lib/b
 import { productsForSection } from '@/lib/blogKo';
 import { audienceFromText, parseBudgetFromText } from '@/lib/coupang/curatedPicks';
 
+/**
+ * 본문 문단 흐름 안에 In-article 광고를 끼워 넣을 위치(문단 index)를 고른다.
+ * - 소제목 바로 앞/뒤가 아닌 "문단과 문단 사이" 에만 넣는다.
+ *   (예전 midPoint+2 방식은 절반 가량이 소제목에 걸려 직전 섹션의 상품 카드 묶음 바로 밑에 광고가 붙었다)
+ * - 글 길이에 따라 1~3개: 짧은 글 1개, 보통 2개, 긴 글(36문단 이상) 3개
+ * - 위치는 앞(약 14%) · 중간(50%) · 뒤(80%) 지점에 가장 가까운 문단 사이
+ */
+function pickInArticleAdIndices(content: string[]): number[] {
+    const n = content.length;
+    if (n < 6) return [];
+    const isHeading = (paragraph: string) => paragraph.startsWith('## ');
+    const count = n >= 36 ? 3 : n >= 14 ? 2 : 1;
+    const targets = count === 1 ? [0.5] : count === 2 ? [0.15, 0.55] : [0.14, 0.5, 0.8];
+    const positions: number[] = [];
+
+    for (const ratio of targets) {
+        const target = Math.round(n * ratio);
+        let best = -1;
+        let bestDistance = Number.POSITIVE_INFINITY;
+        for (let i = 1; i < n; i += 1) {
+            if (isHeading(content[i]) || isHeading(content[i - 1])) continue;
+            const distance = Math.abs(i - target);
+            if (distance < bestDistance) {
+                bestDistance = distance;
+                best = i;
+            }
+        }
+        if (best < 0) continue;
+        // 두 광고가 너무 붙지 않도록 (최소 4문단 간격)
+        if (positions.some((pos) => Math.abs(pos - best) < 4)) continue;
+        positions.push(best);
+    }
+
+    return positions.sort((a, b) => a - b);
+}
+
 interface BlogFaqItem {
     q: string;
     a: string;
@@ -154,6 +190,9 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
     let currentHeading = '';
     let currentIsGiftItem = false;
 
+    // 본문 중간 In-article 광고 위치: 문단 사이(소제목 바로 앞·뒤 제외)에 고르게 배치
+    const inArticleAdIndices = pickInArticleAdIndices(post.content);
+
     // 쿠팡 파트너스 고지문은 첫 상품 그리드 아래 한 번만 (글 하단에 이미 한 번 더 있다)
     let koGridDisclosureShown = false;
 
@@ -226,9 +265,8 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
 
                 <div className="space-y-6 text-[var(--text-main-90)] leading-relaxed">
                     {post.content.map((paragraph, idx) => {
-                        // 본문 중간 In-article 광고: 도입부 뒤(3번째 문단 앞)와 본문 중간 지점에 삽입
-                        const midPoint = Math.floor(post.content.length / 2);
-                        const showAd = post.content.length >= 6 && (idx === 2 || idx === midPoint + 2);
+                        // 본문 중간 In-article 광고: 도입부 뒤 · 본문 중간 · 긴 글은 후반부에 문단 사이로 삽입
+                        const showAd = inArticleAdIndices.includes(idx);
 
                         // 새 소제목을 만나면 직전 섹션의 상품 그리드를 먼저 닫아준다
                         let previousSectionProducts: React.ReactNode = null;
@@ -324,8 +362,8 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                     </section>
                 )}
 
-                {/* 본문 하단 디스플레이 광고 */}
-                <AdSense adFormat="auto" className="mt-10" />
+                {/* 본문 하단 디스플레이 광고: 모바일은 본문 중간 in-article 로 집중하고 여기서는 숨긴다 */}
+                <AdSense adFormat="auto" className="mt-10" hideOnMobile />
 
                 {/* 내부 링크: 관련 글 + 관련 선물 가이드 */}
                 <RelatedPosts locale={locale} posts={relatedPosts} giftPages={relatedGiftPages} />

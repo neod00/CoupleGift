@@ -30,3 +30,35 @@ export const AD_SLOTS = {
   /** 글 목록 사이에 들어가는 In-feed 광고 */
   inFeed: process.env.NEXT_PUBLIC_ADSENSE_SLOT_IN_FEED || '',
 };
+
+// ============================================================
+// 애드센스 로드 허용 호스트 — 운영 도메인 전용
+// ============================================================
+// AdSense 보고서에 127.0.0.1 · deploy-preview-15--couplegift.netlify.app 같은
+// 개발·프리뷰 호스트가 수십 개 섞여 들어와 통계가 오염되고 정책 위험도 있었다.
+// 애드센스 스크립트 로드와 <ins> 렌더·adsbygoogle.push() 는 모두 이 목록의 호스트에서만 실행한다.
+//
+// - 기본값: 운영 도메인 couplegift.netlify.app
+//   (layout 의 canonical·OG·sitemap·JSON-LD 도 www 없는 이 호스트만 사용하므로 www 는 넣지 않는다)
+// - 나중에 커스텀 도메인을 연결하면 Netlify 환경변수로 쉼표 구분 추가:
+//   NEXT_PUBLIC_ADSENSE_ALLOWED_HOSTS=example.com,www.example.com
+export const ADSENSE_ALLOWED_HOSTS: readonly string[] = (
+  process.env.NEXT_PUBLIC_ADSENSE_ALLOWED_HOSTS || 'couplegift.netlify.app'
+)
+  .split(',')
+  .map((host) => host.trim().toLowerCase())
+  .filter(Boolean);
+
+/**
+ * 운영 도메인에서만 true.
+ * localhost, 127.0.0.1, deploy-preview-* · *--couplegift.netlify.app 같은 프리뷰/브랜치 호스트,
+ * 그리고 SSR(window 없음)에서는 false.
+ */
+export function isAdSenseAllowedHost(hostname?: string): boolean {
+  const host = hostname ?? (typeof window !== 'undefined' ? window.location.hostname : '');
+  if (!host) return false;
+  return ADSENSE_ALLOWED_HOSTS.includes(host.trim().toLowerCase());
+}
+
+/** 운영 호스트에만 주입하는 애드센스 스크립트 주소 */
+export const ADSENSE_SCRIPT_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}`;

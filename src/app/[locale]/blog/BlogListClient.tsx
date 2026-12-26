@@ -223,9 +223,11 @@ export default function BlogListClient({ locale, posts }: BlogListClientProps) {
             </div>
 
             <div className="mt-8">
+                {/* 페이지 최하단 배너: 모바일에서는 숨기고 목록 중간 광고만 남긴다 */}
                 <AdSense
                     adFormat="banner"
                     className="mb-6"
+                    hideOnMobile
                 />
             </div>
         </div>

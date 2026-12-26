@@ -346,8 +346,8 @@ export default function GiftPageClient({ page, locale, relatedPosts = [] }: Gift
         </section>
       )}
 
-      {/* 하단 광고 */}
-      <AdSense adFormat="rectangle" className="mb-8" />
+      {/* 하단 광고: 관련 글 아래 최하단 구석이라 모바일에서는 숨긴다 */}
+      <AdSense adFormat="rectangle" className="mb-8" hideOnMobile />
     </div>
   );
 }

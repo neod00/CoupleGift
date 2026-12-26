@@ -303,11 +303,12 @@ const GiftRecommendations: React.FC<GiftRecommendationsProps> = ({
         </div>
       </div>
 
-      {/* 추천결과 페이지 하단 AdSense 광고 */}
+      {/* 추천결과 페이지 하단 AdSense 광고 (모바일에서는 숨김) */}
       <div className="mt-12">
         <AdSense
           adFormat="rectangle"
           className="mb-6"
+          hideOnMobile
         />
       </div>
     </div>
