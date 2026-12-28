@@ -1,0 +1,72 @@
+{
+  "source": "src/data/coupang/curated.json",
+  "updatedAt": "2026-12-10",
+  "items": [
+    {
+      "id": "g005",
+      "name": "QCY 블루투스 이어폰 QCY-T13 화이트",
+      "category": "디지털·가젯",
+      "sourceCategory": "전자기기",
+      "price": 22660,
+      "link": "https://link.coupang.com/a/ib45OK3H0C",
+      "image": "https://t5c.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/552038751270526-1c6ddfb7-dbb4-4994-81b9-1cb263377f76.jpg",
+      "reason": "남녀공용으로 쓰기 좋은 2만 원대 무선 이어폰",
+      "checkedAt": "2026-12-10"
+    },
+    {
+      "id": "g084",
+      "name": "신지모루 Qi2 3in1 무선충전 맥세이프 M 윙 터보 갤럭시 워치 거치대, 블랙메탈, 1개",
+      "category": "디지털·가젯",
+      "sourceCategory": "전자기기",
+      "price": 41900,
+      "link": "https://link.coupang.com/a/jm6CgFUKxE",
+      "image": "https://thumbnail7.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/344522090099043-221bb615-0cab-4239-916c-53ddb30aec33.jpg",
+      "reason": "폰·워치·이어폰을 한 번에 충전하는 3in1 거치대",
+      "checkedAt": "2026-12-10"
+    },
+    {
+      "id": "g008",
+      "name": "집순이집돌이 커플머그컵 세트 화이트",
+      "category": "생활·주방",
+      "sourceCategory": "리빙",
+      "price": 17050,
+      "link": "https://link.coupang.com/a/ib5gfEfeOO",
+      "image": "https://thumbnail7.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/b268/b7dc65795e97abcd559b687cd5711508eafcb8c5f180d86948752a1779e2.jpg",
+      "reason": "귀여운 커플 머그컵, 가벼운 선물로 딱",
+      "checkedAt": "2026-12-10"
+    },
+    {
+      "id": "g085",
+      "name": "오아 무드 1000 미니 초음파 탁상용 가습기, OA-HM200, WHITE",
+      "category": "생활·주방",
+      "sourceCategory": "리빙",
+      "price": 39000,
+      "link": "https://link.coupang.com/a/jm6DO2JThs",
+      "image": "https://thumbnail15.coupangcdn.com/thumbnails/remote/212x212ex/image/retail/images/979815306158084-07e1dd50-730d-432b-8f81-f3a89443db74.jpg",
+      "reason": "무드등 겸 탁상용 미니 가습기, 겨울 실용템",
+      "checkedAt": "2026-12-10"
+    },
+    {
+      "id": "g078",
+      "name": "딥퍼랑스 향 좋은 퍼퓸 핸드크림 듀오 세트, 2개, 50ml, 로지로즈/프레쉬 모먼트",
+      "category": "뷰티·리빙",
+      "sourceCategory": "뷰티",
+      "price": 25410,
+      "link": "https://link.coupang.com/a/jm6taAftca",
+      "image": "https://thumbnail9.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/93a4/487a83cc8171d02f3105b3247e7c431779166abe8c24fdb841fc2ad5ff16.jpg",
+      "reason": "퍼퓸 핸드크림 2종 세트, 3만 원 미만",
+      "checkedAt": "2026-12-10"
+    },
+    {
+      "id": "g091",
+      "name": "르떼르넬 JSWB161 Silver 뫼비우스의 하트 남자 여자 커플 실버 팔찌 은팔찌",
+      "category": "패션·액세서리",
+      "sourceCategory": "액세서리",
+      "price": 50990,
+      "link": "https://link.coupang.com/a/jm6LhHjbSS",
+      "image": "https://thumbnail9.coupangcdn.com/thumbnails/remote/212x212ex/image/vendor_inventory/300e/1a47849ba52581ac1d6af1fdaca8d35bafa97cc6a0d84197042196945248.jpg",
+      "reason": "925 실버 뫼비우스 하트 커플 팔찌",
+      "checkedAt": "2026-12-10"
+    }
+  ]
+}

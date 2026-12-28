@@ -71,5 +71,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }
   }
 
+  // 로우핑(@lowping.kr) 최저가 랜딩 페이지 — 한국어 단일 버전
+  entries.push({
+    url: localeUrl('ko', '/deals'),
+    lastModified: now,
+    changeFrequency: 'daily' as const,
+    priority: 0.9,
+    alternates: {
+      languages: {
+        ko: localeUrl('ko', '/deals'),
+        'x-default': localeUrl('ko', '/deals'),
+      },
+    },
+  });
+
   return entries;
 }
