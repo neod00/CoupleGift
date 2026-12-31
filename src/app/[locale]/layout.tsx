@@ -77,11 +77,16 @@ export async function generateMetadata({ params }: any): Promise<Metadata> {
         },
         verification: {
             google: 'P6X5BpKy6Tqy78Teu6aFK1jQB1ZyyxpP9tFKHa4OOgA',
-            // 네이버 서치어드바이저(https://searchadvisor.naver.com) 사이트 인증 코드.
+            // naver-site-verification: 네이버 서치어드바이저(https://searchadvisor.naver.com) 사이트 인증 코드.
             // 한국 검색 트래픽의 절반 이상이 네이버에서 나오므로 반드시 등록 필요 (MONETIZATION.md 참고)
-            ...(process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION
-                ? { other: { 'naver-site-verification': process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION } }
-                : {}),
+            // env 가 비어 있어도 운영 라이브 <head> 에서 확인한 기존 코드를 그대로 유지한다.
+            // p:domain_verify: Pinterest 비즈니스(neod7305) 도메인 클레임 토큰 (2027-01-01 클레임 모달 확인값)
+            other: {
+                'naver-site-verification':
+                    process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION ||
+                    '28b4ccc0ab4c89947235407cfe40145a64f0a85c',
+                'p:domain_verify': 'ab056a3579b3fa1b750ccc3151fced01',
+            },
         },
     };
 }
