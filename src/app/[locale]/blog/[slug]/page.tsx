@@ -70,7 +70,9 @@ export default async function BlogPostPage({ params }: any) {
     const post = getBlogPostBySlug(slug);
 
     if (!post) {
-        return <BlogPostClient locale={locale} post={null} />;
+        // 없는 글은 200 "Post Not Found"(soft-404) 대신 진짜 404 로 응답한다.
+        // (운영 확인: 장기 삭제된 slug 가 200 으로 남아 색인 정리에 혼선을 줬다)
+        notFound();
     }
     // 이 언어 버전이 없는 글 (시장 전용 글) → 다른 언어로 폴백하지 않고 404
     if (!hasLocale(post, locale)) {
