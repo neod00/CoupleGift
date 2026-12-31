@@ -8,7 +8,9 @@ import CoupangSearchWidget from '@/components/CoupangSearchWidget';
 import { ProductGrid, COUPANG_DISCLOSURE } from '@/components/ProductCard';
 import AffiliateDisclosure from '@/components/AffiliateDisclosure';
 import InlineGiftCta from '@/components/InlineGiftCta';
+import PostSummaryCard from '@/components/PostSummaryCard';
 import RelatedPosts, { type RelatedPostItem, type RelatedGiftPageItem } from '@/components/RelatedPosts';
+import { getPostSummary } from '@/lib/postSummary';
 import { amazonDisclosure, amazonSearchUrl, isAmazonAffiliate } from '@/lib/amazon';
 import { AMAZON_FALLBACK_KEYWORDS, amazonKeywordFromHeading, isGiftItemHeading } from '@/lib/blogAmazon';
 import { JA_AMAZON_FALLBACK_KEYWORDS, jaAmazonKeywordFromHeading } from '@/lib/blogAmazonJa';
@@ -172,6 +174,9 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
     // 상품 카드는 한국어(쿠팡 카탈로그) 전용
     const showProducts = locale === 'ko';
 
+    // 본문 상단 "이 글 핵심 요약" 카드용 사실 요약 (번호 소제목 아이템 수·가격대)
+    const postSummary = getPostSummary(post.content, locale);
+
     // 아마존 상품 링크 카드는 영문(en)·일문(ja)
     //   en: tag=couplegiftgen-20 (제휴) / ja: 일본 어소시에이트 승인 전이라 태그 없는 amazon.co.jp 검색 링크
     const showAmazonPicks = locale === 'en' || locale === 'ja';
@@ -262,6 +267,15 @@ export default function BlogPostClient({ locale, post: rawPost, relatedPosts = [
                 {showAmazonDisclosure && (
                     <AffiliateDisclosure className="mb-6">{amazonDisclosure(locale)}</AffiliateDisclosure>
                 )}
+
+                {/* 이 글 핵심 요약 + /deals/·/gift 바로가기 — 대가성 고지 아래, 본문 시작 전.
+                    광고 슬롯이 아니고 제휴 링크가 아니라 내부 링크만 담는다. */}
+                <PostSummaryCard
+                    locale={locale}
+                    summary={postSummary}
+                    updated={rawPost.updated || rawPost.date}
+                    readTime={post.readTime}
+                />
 
                 <div className="space-y-6 text-[var(--text-main-90)] leading-relaxed">
                     {post.content.map((paragraph, idx) => {

@@ -159,6 +159,25 @@ export default function GiftPageClient({ page, locale, relatedPosts = [] }: Gift
           </p>
         </div>
 
+        {/* ko: 상단 빠른 이동 칩 — 오늘의 최저가(/deals/)·AI 추천.
+            제휴 상품 링크가 아니라 내부 페이지 링크라 대가성 고지 위치(첫 상품 목록 위)는 그대로 둔다. */}
+        {locale === 'ko' && (
+          <div className="flex flex-wrap justify-center gap-2 mb-6">
+            <Link
+              href="/deals"
+              className="inline-block text-sm bg-white/20 hover:bg-white/30 text-[var(--text-main)] px-4 py-2 rounded-full transition-colors"
+            >
+              🔔 오늘의 최저가 픽 보기
+            </Link>
+            <Link
+              href="/"
+              className="inline-block text-sm bg-white/20 hover:bg-white/30 text-[var(--text-main)] px-4 py-2 rounded-full transition-colors"
+            >
+              🎁 AI 선물 추천 받기
+            </Link>
+          </div>
+        )}
+
         {/* 선물 리스트 공유 (받은 사람 → AI 추천으로 이어지는 바이럴 동선) */}
         <ShareGiftList locale={locale} title={pageTitle} text={shareText} variant="inline" />
 
