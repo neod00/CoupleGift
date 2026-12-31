@@ -303,8 +303,16 @@ export function generateAllPages(): GiftPageData[] {
             };
           const n = Math.min(suggestions.ko.length, suggestions.en.length, suggestions.ja.length);
           const examples = (loc: 'ko' | 'en' | 'ja') => suggestions[loc].slice(0, 3).join(loc === 'ja' ? '、' : ', ');
+          // 설명문에는 실제 검색어(예: "20만원대 선물", "20만원 이하 선물")에 쓰는 말을 자연스럽게 둔다.
+          // (금액 구간 자체는 budget.ko 를 그대로 유지한다)
+          const koBudgetPhrase = budget.id === 'over-20'
+            ? '20만원 이상(20만원대부터) 예산'
+            : budget.id === '10-20'
+              ? '20만원 이하(10~20만원) 예산'
+              : `${budget.ko} 예산`;
 
           // 브랜드 접미사("| 선물지니")는 layout 의 title.template 이 붙이므로 여기서는 넣지 않는다 (중복 방지)
+          // 제목 끝의 TOP n 은 검색 결과에서 아이템 개수를 바로 보여 주는 숫자 훅이다.
           pages.push({
             slug,
             gender: gender.id,
@@ -312,12 +320,12 @@ export function generateAllPages(): GiftPageData[] {
             occasion: occasion.id,
             budget: budget.id,
             title: {
-              ko: `${age.ko} ${gender.ko} ${occasion.ko} 선물 추천 ${budget.ko}`,
-              en: `${occasionEn} Gift Ideas for ${audience} (${budget.en})`,
-              ja: `${age.ja}${gender.ja}の${occasion.ja}ギフト推薦 ${budget.ja}`,
+              ko: `${age.ko} ${gender.ko} ${occasion.ko} 선물 추천 ${budget.ko} TOP ${n}`,
+              en: `${n} ${occasionEn} Gift Ideas for ${audience} (${budget.en})`,
+              ja: `${age.ja}${gender.ja}の${occasion.ja}ギフト推薦 ${budget.ja} TOP${n}`,
             },
             description: {
-              ko: `${budget.ko} 예산으로 고르는 ${age.ko} ${gender.ko} ${occasion.ko} 선물 ${n}가지: ${examples('ko')} 등. 고르는 팁과 준비 시기까지 정리했습니다.`,
+              ko: `${koBudgetPhrase}으로 고르는 ${age.ko} ${gender.ko} ${occasion.ko} 선물 ${n}가지: ${examples('ko')} 등. 고르는 팁과 준비 시기까지 정리했습니다.`,
               en: `${n} ${enOccasionInline(occasionEn)} gift ideas for ${audience.toLowerCase()} ${enBudgetPhrase(budget.id)} - ${examples('en')} and more, plus when to buy and what to avoid.`,
               ja: `${budget.ja}で選ぶ${age.ja}${gender.ja}への${occasion.ja}ギフト${n}選。${examples('ja')}など、選び方と準備のタイミングも紹介。`,
             },
